@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Jarvis AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #0a0e27 0%, #0f1340 25%, #1a0033 50%, #0a0e27 75%, #0f1340 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            font-family: 'Courier New', 'Courier', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 200, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 200, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            animation: shimmer 8s ease-in-out infinite;
+        }
+
+        .jarvis-container {
+            background: rgba(15, 19, 64, 0.7);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(0, 255, 200, 0.3);
+            border-radius: 30px;
+            padding: 50px 60px;
+            width: 500px;
+            box-shadow: 
+                0 0 60px rgba(0, 255, 200, 0.4),
+                0 0 100px rgba(100, 0, 255, 0.2),
+                inset 0 0 40px rgba(0, 255, 200, 0.05);
+            text-align: center;
+            animation: slideInDown 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), pulse 4s ease-in-out infinite;
+            position: relative;
+            z-index: 10;
+        }
+
+        .jarvis-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 30px;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 200, 0.1), transparent);
+            animation: scan 3s linear infinite;
+            pointer-events: none;
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            letter-spacing: 4px;
+            color: #00ffcc;
+            font-size: 2.5em;
+            text-shadow: 
+                0 0 10px #00ffcc,
+                0 0 20px #0099ff,
+                0 0 30px #00ffcc;
+            animation: flicker 0.15s infinite, glow-text 3s ease-in-out infinite;
+        }
+
+        p.subtitle {
+            color: #aaccff;
+            margin-bottom: 35px;
+            font-size: 0.95em;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        form {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid rgba(0, 255, 200, 0.3);
+            background: rgba(0, 0, 0, 0.5);
+            outline: none;
+            font-size: 15px;
+            color: #00ffcc;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 255, 200, 0.2);
+        }
+
+        input:focus {
+            border-color: #00ffff;
+            background: rgba(0, 30, 30, 0.8);
+            box-shadow: 
+                0 0 20px rgba(0, 255, 200, 0.5),
+                inset 0 0 10px rgba(0, 255, 200, 0.1);
+        }
+
+        input::placeholder {
+            color: #0088cc;
+        }
+
+        button {
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: 2px solid #00ffcc;
+            background: linear-gradient(135deg, #00ffcc 0%, #0099ff 100%);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 14px;
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 200, 0.8),
+                0 10px 25px rgba(0, 150, 255, 0.4);
+            background: linear-gradient(135deg, #00ffff 0%, #00ccff 100%);
+        }
+
+        button:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .voice-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff00ff 0%, #ff0080 50%, #ff6600 100%);
+            border-color: #ff00ff;
+            color: white;
+            font-weight: bold;
+        }
+
+        .voice-btn:hover {
+            box-shadow: 
+                0 0 30px rgba(255, 0, 255, 0.8),
+                0 10px 25px rgba(255, 100, 0, 0.4);
+            background: linear-gradient(135deg, #ff00ff 0%, #ff0099 50%, #ff8800 100%);
+        }
+
+        .response-box {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(0, 255, 200, 0.3);
+            color: #00ffcc;
+            min-height: 80px;
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow: 
+                inset 0 0 20px rgba(0, 255, 200, 0.15),
+                0 0 30px rgba(0, 255, 200, 0.2);
+            animation: fadeInUp 0.6s ease-out, glow-box 3s ease-in-out infinite;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .command-hint {
+            font-size: 12px;
+            color: #0099ff;
+            margin-top: 20px;
+            opacity: 0.7;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 60px rgba(0, 255, 200, 0.4),
+                    0 0 100px rgba(100, 0, 255, 0.2),
+                    inset 0 0 40px rgba(0, 255, 200, 0.05);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 80px rgba(0, 255, 200, 0.6),
+                    0 0 120px rgba(100, 0, 255, 0.3),
+                    inset 0 0 50px rgba(0, 255, 200, 0.1);
+            }
+        }
+
+        @keyframes glow-text {
+            0%, 100% { text-shadow: 0 0 10px #00ffcc, 0 0 20px #0099ff, 0 0 30px #00ffcc; }
+            50% { text-shadow: 0 0 20px #00ffcc, 0 0 40px #0099ff, 0 0 60px #00ffff; }
+        }
+
+        @keyframes glow-box {
+            0%, 100% { box-shadow: inset 0 0 20px rgba(0, 255, 200, 0.15), 0 0 30px rgba(0, 255, 200, 0.2); }
+            50% { box-shadow: inset 0 0 30px rgba(0, 255, 200, 0.25), 0 0 50px rgba(0, 255, 200, 0.4); }
+        }
+
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                opacity: 1;
+            }
+            20%, 24%, 55% {
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+    </style>
+</head>
+<body>
+    <div class="jarvis-container">
+        <h1>JARVIS</h1>
+        <p class="subtitle">Your Personal AI Assistant</p>
+        <form id="commandForm" onsubmit="submitForm(event)">
+            <input type="text" id="commandInput" name="command" placeholder="Type a command..." required>
+            <button type="submit">Send</button>
+        </form>
+
+        <button class="voice-btn" onclick="startVoice()">🎤 Speak</button>
+
+        <div class="response-box" id="responseBox">
+            {{ response }}
+        </div>
+        <div class=\"command-hint\">
+            💡 Try: \"open website google.com\" or \"visit github.com\"
+        </div>    </div>
+
+    <script>
+        let isListening = false;
+        let recognition;
+        let restartTimeout;
+        let isRestarting = false;
+
+        function submitForm(event) {
+            event.preventDefault();
+            const command = document.getElementById("commandInput").value.trim();
+            if (!command) return;
+
+            document.getElementById("responseBox").innerHTML = "⏳ Processing...";
+            
+            fetch("/command", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ command: command })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("responseBox").innerHTML =
+                    "<b>You said:</b> " + data.command + "<br><b>Jarvis:</b> " + data.response;
+                document.getElementById("commandInput").value = "";
+            })
+            .catch(err => {
+                document.getElementById("responseBox").innerHTML = "❌ Error: " + err;
+            });
+        }
+
+        function restartVoiceRecognition() {
+            if (!isListening || isRestarting) return;
+            
+            isRestarting = true;
+            // Clear any pending restart timeouts
+            if (restartTimeout) {
+                clearTimeout(restartTimeout);
+            }
+            
+            // Add a delay before restarting to avoid conflicts
+            restartTimeout = setTimeout(() => {
+                try {
+                    if (recognition && isListening) {
+                        recognition.start();
+                        isRestarting = false;
+                    }
+                } catch (e) {
+                    console.log("Restart error, will retry:", e);
+                    isRestarting = false;
+                    // Retry after a longer delay
+                    restartTimeout = setTimeout(restartVoiceRecognition, 1000);
+                }
+            }, 500);
+        }
+
+        function startVoice() {
+            if (isListening) {
+                stopListening();
+                return;
+            }
+
+            isListening = true;
+            isRestarting = false;
+            document.getElementById("responseBox").innerHTML = "🎧 Listening...";
+            
+            // Clear any existing recognizer
+            if (recognition) {
+                try {
+                    recognition.stop();
+                } catch (e) {}
+            }
+            
+            recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = "en-US";
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            recognition.continuous = false; // Changed to false for more reliable restart
+            recognition.maxSpeechLength = 30000;  // Allow longer speech
+            recognition.idleTimeout = 10000;  // 10 seconds silence before timeout
+
+            try {
+                recognition.start();
+            } catch (e) {
+                console.log("Start error:", e);
+            }
+
+            recognition.onstart = function() {
+                console.log("Speech recognition started");
+            };
+
+            recognition.onresult = function(event) {
+                // isFinal checks if this is the final result
+                let finalTranscript = "";
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    }
+                }
+
+                if (finalTranscript) {
+                    document.getElementById("responseBox").innerHTML = "⏳ Processing...";
+                    
+                    fetch("/voice", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ command: finalTranscript })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        document.getElementById("responseBox").innerHTML =
+                            "<b>You said:</b> " + data.command + "<br><b>Jarvis:</b> " + data.response + 
+                            "<br><br><small>🎤 Listening for next command...</small>";
+                        if (isListening) {
+                            // Restart listening after a short delay
+                            setTimeout(() => {
+                                if (isListening) {
+                                    document.getElementById("responseBox").innerHTML = "🎧 Listening...";
+                                    restartVoiceRecognition();
+                                }
+                            }, 1500);
+                        }
+                    })
+                    .catch(err => {
+                        console.log("Fetch error:", err);
+                        document.getElementById("responseBox").innerHTML = "❌ Error: " + err + "<br><br><small>Retrying...</small>";
+                        if (isListening) {
+                            setTimeout(() => {
+                                restartVoiceRecognition();
+                            }, 2000);
+                        }
+                    });
+                }
+            };
+
+            recognition.onerror = function(event) {
+                console.log("Speech recognition error:", event.error);
+                if (event.error === 'no-speech') {
+                    // No speech detected, restart listening
+                    if (isListening) {
+                        document.getElementById("responseBox").innerHTML = "🎧 No speech detected. Listening...";
+                        setTimeout(() => {
+                            restartVoiceRecognition();
+                        }, 1000);
+                    }
+                } else if (event.error === 'network') {
+                    document.getElementById("responseBox").innerHTML = "❌ Network error. Retrying...";
+                    if (isListening) {
+                        setTimeout(() => {
+                            restartVoiceRecognition();
+                        }, 2000);
+                    }
+                } else {
+                    document.getElementById("responseBox").innerHTML = "❌ Error: " + event.error + "<br><br><small>🎤 Click to retry</small>";
+                }
+            };
+
+            recognition.onend = function() {
+                console.log("Speech recognition ended, isListening:", isListening);
+                if (isListening) {
+                    // Automatically restart if still supposed to be listening
+                    restartVoiceRecognition();
+                }
+            };
+        }
+
+        function stopListening() {
+            isListening = false;
+            isRestarting = false;
+            if (restartTimeout) {
+                clearTimeout(restartTimeout);
+            }
+            if (recognition) {
+                try {
+                    recognition.stop();
+                } catch (e) {}
+            }
+            document.getElementById("responseBox").innerHTML = "⏹️ Stopped listening";
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const btn = document.querySelector(".voice-btn");
+            btn.innerHTML = "🎤 Start Listening";
+            btn.onclick = startVoice;
+            // Auto-start listening when page loads
+            setTimeout(() => {
+                startVoice();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
